@@ -5,6 +5,10 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(dirname "$HERE")"
 OUT="${1:-$ROOT/dist}"; APP="$OUT/ShopParser"; TMP="$OUT/.build"
 PY_URL="https://github.com/astral-sh/python-build-standalone/releases/download/20241206/cpython-3.12.8+20241206-x86_64-pc-windows-msvc-install_only.tar.gz"
+VERSION="$(sed -n 's/^VERSION = "\(.*\)"/\1/p' "$ROOT/shop_parser.py" | head -1)"
+[ -n "$VERSION" ] || { echo "Не найден VERSION в shop_parser.py"; exit 1; }
+ZIP="ShopParser_Windows_v${VERSION}.zip"
+echo "Версия: $VERSION -> $ZIP"
 rm -rf "$APP" "$TMP"; mkdir -p "$APP/app" "$TMP/wheels"
 
 echo "1/5 Python для Windows"
@@ -26,12 +30,12 @@ echo "4/5 Файлы программы"
 cp "$ROOT/shop_parser.py" "$APP/app/"; cp "$HERE/КАК ЗАПУСТИТЬ.txt" "$APP/"
 
 echo "5/5 Архив"
-( cd "$OUT" && python3 - <<'PY'
+( cd "$OUT" && ZIP="$ZIP" python3 - <<'PY'
 import zipfile, os
-with zipfile.ZipFile('ShopParser_Windows.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+with zipfile.ZipFile(os.environ['ZIP'], 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for root, _, files in os.walk('ShopParser'):
         for f in files:
             p = os.path.join(root, f); z.write(p, p)
 PY
 )
-rm -rf "$TMP"; echo "Готово: $OUT/ShopParser_Windows.zip"
+rm -rf "$TMP"; echo "Готово: $OUT/$ZIP"
