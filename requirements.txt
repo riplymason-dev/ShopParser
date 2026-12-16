@@ -1,0 +1,7 @@
+requests>=2.28
+beautifulsoup4>=4.11
+lxml>=4.9
+openpyxl>=3.1
+flask>=2.2
+# для сайтов на JavaScript (необязательно):
+# playwright>=1.40

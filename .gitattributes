@@ -1,0 +1,5 @@
+*.bat text eol=crlf
+*.txt text eol=crlf
+*.sh  text eol=lf
+*.py  text eol=lf
+*.ico binary
