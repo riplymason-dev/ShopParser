@@ -27,7 +27,7 @@ x86_64-w64-mingw32-gcc -O2 -s -municode -mwindows -static -o "$APP/ShopParser.ex
 x86_64-w64-mingw32-gcc -O2 -s -municode -DCONSOLE -static -o "$APP/ShopParser-console.exe" "$HERE/launcher.c" "$TMP/res.o"
 
 echo "4/5 Файлы программы"
-cp "$ROOT/shop_parser.py" "$APP/app/"; cp "$HERE/КАК ЗАПУСТИТЬ.txt" "$APP/"
+cp "$ROOT/shop_parser.py" "$APP/app/"; cp "$HERE/КАК ЗАПУСТИТЬ.txt" "$APP/"; cp "$ROOT/LICENSE" "$APP/LICENSE.txt"
 
 echo "5/5 Архив"
 ( cd "$OUT" && ZIP="$ZIP" python3 - <<'PY'

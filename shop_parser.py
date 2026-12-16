@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Универсальный парсер товаров для наполнения интернет-магазина.
+Shop Parser — универсальный парсер товаров для наполнения интернет-магазина.
+Разработчик: ARTEZ WEB Custom. Лицензия: MIT (см. LICENSE).
 
 Идея: вы даёте ссылку на КАТЕГОРИЮ и на ОДИН ТОВАР с сайта поставщика.
 Программа сама изучает HTML товара (JSON-LD, микроразметка, OpenGraph, структура
@@ -44,7 +45,7 @@ try:
 except ImportError:  # pragma: no cover
     PARSER = "html.parser"
 
-VERSION = "2.3"
+VERSION = "2.4"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 
@@ -2114,9 +2115,19 @@ code{background:var(--soft);padding:2px 6px;border-radius:5px;font-size:12px;wor
 #log{margin:0;padding:14px 16px;font:12px/1.6 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap;color:var(--ink2);max-height:560px;overflow:auto}
 .empty{padding:50px 20px;text-align:center;color:var(--mute)}
 .empty .ic{font-size:38px;margin-bottom:8px;opacity:.6}
+.modal{position:fixed;inset:0;background:rgba(15,17,23,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal.show{display:flex;animation:pop .2s ease}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-width:520px;width:100%;padding:26px 28px;position:relative}
+.mbox .x{position:absolute;right:14px;top:12px;border:0;background:transparent;font-size:22px;color:var(--mute);cursor:pointer;line-height:1}
+.mhead{display:flex;align-items:center;gap:14px;margin-bottom:16px}.mhead img{width:52px;height:52px}
+.mhead .t{font-size:20px;font-weight:750;letter-spacing:-.02em}.mhead .v{color:var(--mute);font-size:13px}
+.mbox p{margin:0 0 16px;color:var(--ink2);line-height:1.55}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:13.5px;border-top:1px solid var(--line);padding-top:14px}
+.kv .k{color:var(--mute)}.kv .v{font-weight:600}
+.lic{margin-top:14px;font-size:11.5px;color:var(--mute);background:var(--soft);border-radius:10px;padding:10px 12px;max-height:130px;overflow:auto;white-space:pre-wrap;line-height:1.45}
 .toast{position:fixed;right:22px;bottom:22px;background:var(--ink);color:var(--panel);padding:12px 16px;border-radius:12px;box-shadow:var(--sh);display:none;z-index:9}
 </style></head><body>
-<div class="top"><img src="/favicon.svg" alt=""><div class="brand">Shop Parser</div><span class="ver">v__VERSION__</span>
+<div class="top"><button class="ghost" onclick="aboutOpen()" title="О программе">ⓘ О программе</button>
  <div class="sp"></div>
  <button class="ghost" onclick="openFolder()">📁 Папка с результатами</button>
  <button class="ghost" onclick="quitApp()" title="Закрыть программу">⏻ Выход</button></div>
@@ -2183,6 +2194,22 @@ code{background:var(--soft);padding:2px 6px;border-radius:5px;font-size:12px;wor
  </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="modal" id="about" onclick="if(event.target===this)aboutClose()"><div class="mbox" role="dialog" aria-label="О программе">
+ <button class="x" onclick="aboutClose()" title="Закрыть">×</button>
+ <div class="mhead"><img src="/favicon.svg" alt=""><div><div class="t">Shop Parser</div><div class="v">Версия __VERSION__</div></div></div>
+ <p>Сбор открытых данных с сайта или из интернет-магазина поставщика (продавца) с последующим размещением фотографий, цен, описаний и других характеристик товаров на собственных ресурсах.</p>
+ <div class="kv"><div class="k">Разработчик</div><div class="v">ARTEZ WEB Custom</div>
+  <div class="k">Лицензия</div><div class="v">MIT</div><div class="k">Версия</div><div class="v">__VERSION__</div></div>
+ <div class="lic">MIT License
+
+Copyright (c) 2026 ARTEZ WEB Custom
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</div>
+</div></div>
 <script>
 const F={name:"Название",price:"Цена",old_price:"Старая цена",currency:"Валюта",sku:"Артикул",brand:"Бренд",availability:"Наличие",category:"Категория",images:"Фото",description:"Описание",attributes:"Характеристики"};
 const ALL=Object.keys(F);const SRC={jsonld:"разметка JSON-LD",microdata:"микроразметка",meta:"OpenGraph",heur:"структура страницы",css:"селектор"};
@@ -2235,6 +2262,9 @@ async function openFolder(){const j=await api('/api/open-folder'+(jid?'?job='+ji
 async function quitApp(){if(!confirm(lastStatus==='running'?'Идёт сбор. Остановить и закрыть программу? Собранное будет сохранено.':'Закрыть программу?'))return;
  lastStatus='quit';await fetch('/api/quit',{method:'POST'}).catch(()=>{});
  document.body.innerHTML='<div class="empty" style="padding-top:20vh"><div class="ic">👋</div>Программа закрыта. Это окно можно закрыть.</div>';setTimeout(()=>window.close(),600)}
+function aboutOpen(){$('about').classList.add('show')}
+function aboutClose(){$('about').classList.remove('show')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')aboutClose()});
 function imgOn(j){return !j.fields||!j.fields.length||j.fields.includes('images')}
 function chime(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[[660,0],[880,.16],[1175,.32]].forEach(([f,t])=>{const o=c.createOscillator(),g=c.createGain();
  o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,c.currentTime+t);g.gain.linearRampToValueAtTime(.18,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.5);
